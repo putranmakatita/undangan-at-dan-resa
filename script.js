@@ -1,6 +1,5 @@
 (function(){
-  var root=document.documentElement,cover=document.getElementById('cover'),src=document.getElementById('cimg').src;
-  document.getElementById('himg').src=src;document.getElementById('fimg').src=src;
+  var root=document.documentElement,cover=document.getElementById('cover');
   root.classList.add('locked');
   document.getElementById('open').onclick=function(){
     cover.classList.add('open');root.classList.remove('locked');scrollTo(0,0);
@@ -14,7 +13,7 @@
   [].slice.call(document.querySelectorAll('.nav a')).forEach(function(a){
     a.onclick=function(e){e.preventDefault();var t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'})};
   });
-  var T=new Date('2027-01-10T00:00:00+07:00').getTime();
+  var T=new Date('2027-01-10T10:00:00+07:00').getTime();
   function tick(){
     var d=Math.max(0,T-Date.now()),s=Math.floor(d/1000);
     document.getElementById('d').textContent=Math.floor(s/86400);
@@ -23,10 +22,10 @@
     document.getElementById('s').textContent=s%60;
   }
   tick();setInterval(tick,1000);
-  document.getElementById('cal').href='https://www.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Pernikahan Rizal & Resa')+'&dates=20270110/20270111&details='+encodeURIComponent('Peta: https://maps.app.goo.gl/bKncTiYY2WeT9v4u5')+'&location='+encodeURIComponent('Jl. Terusan Nanjung Gang H. Manaf RT 05 RW 12, Desa Nanjung, Kec. Margaasih, Kab. Bandung');
+  document.getElementById('cal').href='https://www.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Akad & Resepsi Pernikahan Rizal & Resa')+'&dates=20270110T100000/20270110T140000&ctz=Asia/Jakarta&details='+encodeURIComponent('Akad 10.00 WIB, Resepsi 11.00 WIB s/d selesai. Peta: https://maps.app.goo.gl/bKncTiYY2WeT9v4u5')+'&location='+encodeURIComponent('Jl. Terusan Nanjung Gang H. Manaf RT 05 RW 12, Desa Nanjung, Kec. Margaasih, Kab. Bandung');
   var G=JSON.parse(document.getElementById('gdata').textContent),gm=document.getElementById('gm'),strip=document.getElementById('strip'),bf=document.getElementById('bfill'),built=false,last=null;
   var gi=document.getElementById('galin');
-  [3,19,41,62,88,110].forEach(function(k){var im=document.createElement('img');im.src=G[k%G.length];im.alt='Foto galeri';im.loading='lazy';gi.appendChild(im)});
+  [0,4,8,12,16,20].forEach(function(k){if(!G[k])return;var im=document.createElement('img');im.src=G[k];im.alt='Foto galeri '+(k+1);im.loading='lazy';gi.appendChild(im)});
   document.getElementById('gcount').textContent=G.length+' foto. Geser ke samping untuk melihat.';
   function prog(){var m=strip.scrollWidth-strip.clientWidth;bf.style.width=(m>0?strip.scrollLeft/m*100:0)+'%'}
   strip.addEventListener('scroll',prog,{passive:true});
@@ -58,4 +57,83 @@
     var t='Assalamu’alaikum, saya '+document.getElementById('nm').value.trim()+'.\nKonfirmasi kehadiran: '+document.getElementById('st').value+' ('+document.getElementById('jm').value+')\nUcapan: '+document.getElementById('uc').value.trim();
     window.open('https://wa.me/6289604669849?text='+encodeURIComponent(t),'_blank','noopener');
   };
+})();
+
+// EFEK GELEMBUNG — ditambahkan dari kode_bubble_sage
+(() => {
+  const layer = document.createElement('div');
+  layer.id = 'bubble-layer';
+  document.body.appendChild(layer);
+
+  const createBubble = () => {
+    const bubble = document.createElement('span');
+    bubble.className = 'bubble';
+
+    const size = 8 + Math.random() * 34;
+    const duration = 8 + Math.random() * 10;
+    const drift = (Math.random() * 140 - 70).toFixed(0) + 'px';
+    const opacity = (0.18 + Math.random() * 0.32).toFixed(2);
+
+    bubble.style.left = (Math.random() * 100) + 'vw';
+    bubble.style.width = size + 'px';
+    bubble.style.height = size + 'px';
+    bubble.style.setProperty('--duration', duration + 's');
+    bubble.style.setProperty('--drift', drift);
+    bubble.style.setProperty('--opacity', opacity);
+
+    layer.appendChild(bubble);
+    bubble.addEventListener('animationend', () => bubble.remove(), { once: true });
+  };
+
+  // Munculkan gelembung berkala, tidak memenuhi layar.
+  for (let i = 0; i < 10; i++) {
+    setTimeout(createBubble, i * 450);
+  }
+  setInterval(createBubble, 850);
+})();
+
+// MUSIK LATAR — file lokal: musik/bg-musik.mp3
+// Musik dimulai saat tamu menekan "Buka Undangan" (browser hanya mengizinkan suara setelah ada sentuhan).
+(function () {
+  var btn = document.getElementById('music');
+  var audio = new Audio('musik/bg-musik.mp3');
+  audio.loop = true;
+  audio.preload = 'auto';
+  audio.volume = 0.8;
+  var want = false, manualOff = false;
+
+  function setOn(v) {
+    btn.classList.toggle('on', v);
+    btn.setAttribute('aria-pressed', v ? 'true' : 'false');
+  }
+  audio.addEventListener('play', function () { setOn(true); });
+  audio.addEventListener('pause', function () { setOn(false); });
+
+  function start() {
+    want = true;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  document.getElementById('open').addEventListener('click', function () {
+    btn.classList.add('show');
+    manualOff = false;
+    start();
+  });
+
+  // Jika browser sempat memblokir suara, sentuhan berikutnya mencoba lagi.
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+    addEventListener(ev, function () { if (want && audio.paused && !manualOff) start(); }, { passive: true });
+  });
+
+  // Jeda saat tab disembunyikan, lanjut saat kembali.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) audio.pause();
+    else if (want && !manualOff) start();
+  });
+
+  btn.addEventListener('click', function () {
+    if (!audio.paused) { manualOff = true; audio.pause(); }
+    else { manualOff = false; start(); }
+  });
 })();
