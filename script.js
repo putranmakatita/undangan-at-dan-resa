@@ -52,10 +52,22 @@
     document.querySelector('.cover .to b').textContent=n;document.getElementById('nm').value=n;
   }
   guest();addEventListener('hashchange',guest);
+  // Ganti dengan URL Aplikasi web dari Apps Script (berakhiran /exec).
+  var RSVP_URL='https://script.google.com/macros/s/AKfycbxPqC18-O4FzHHWhiAUueam96kLecapD9r8__uuPmYMbeGK2vkBBGIpIOndK9JwW8dL/exec';
   document.getElementById('f').onsubmit=function(e){
     e.preventDefault();
-    var t='Assalamu’alaikum, saya '+document.getElementById('nm').value.trim()+'.\nKonfirmasi kehadiran: '+document.getElementById('st').value+' ('+document.getElementById('jm').value+')\nUcapan: '+document.getElementById('uc').value.trim();
-    window.open('https://wa.me/6289604669849?text='+encodeURIComponent(t),'_blank','noopener');
+    var form=this,btn=form.querySelector('button'),info=document.getElementById('info');
+    function val(id){return document.getElementById(id).value.trim()}
+    btn.disabled=true;btn.textContent='Mengirim...';info.textContent='';
+    fetch(RSVP_URL,{method:'POST',body:new URLSearchParams({nama:val('nm'),kehadiran:val('st'),jumlah:parseInt(val('jm'),10),ucapan:val('uc')})})
+      .then(function(r){return r.json()})
+      .then(function(r){
+        if(!r.ok)throw new Error();
+        document.getElementById('uc').value='';
+        info.textContent='Terima kasih, konfirmasi Anda sudah kami terima.';
+      })
+      .catch(function(){info.textContent='Konfirmasi belum terkirim. Periksa koneksi lalu coba lagi.'})
+      .then(function(){btn.disabled=false;btn.textContent='Kirim Konfirmasi'});
   };
 })();
 
