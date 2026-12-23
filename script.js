@@ -54,6 +54,24 @@
   guest();addEventListener('hashchange',guest);
   // Ganti dengan URL Aplikasi web dari Apps Script (berakhiran /exec).
   var RSVP_URL='https://script.google.com/macros/s/AKfycbxPqC18-O4FzHHWhiAUueam96kLecapD9r8__uuPmYMbeGK2vkBBGIpIOndK9JwW8dL/exec';
+  var list=document.getElementById('komentar'),kstat=document.getElementById('kstat');
+  function el(tag,cls,text){var x=document.createElement(tag);x.className=cls;x.textContent=text;return x}
+  function muat(){
+    fetch(RSVP_URL).then(function(r){return r.json()}).then(function(r){
+      if(!r.ok)throw new Error(r.error);
+      list.textContent='';
+      r.data.forEach(function(d){
+        var li=el('li','',''),top=el('div','khead','');
+        top.appendChild(el('b','',d.nama));top.appendChild(el('span','kbadge',d.kehadiran));
+        li.appendChild(top);li.appendChild(el('p','',d.ucapan));
+        var t=new Date(d.waktu);
+        if(!isNaN(t))li.appendChild(el('small','',t.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})));
+        list.appendChild(li);
+      });
+      kstat.textContent=r.data.length?r.data.length+' ucapan':'Belum ada ucapan. Jadilah yang pertama.';
+    }).catch(function(err){console.error(err);kstat.textContent='Ucapan belum bisa dimuat.'});
+  }
+  muat();
   document.getElementById('f').onsubmit=function(e){
     e.preventDefault();
     var form=this,btn=form.querySelector('button'),info=document.getElementById('info');
@@ -62,11 +80,12 @@
     fetch(RSVP_URL,{method:'POST',body:new URLSearchParams({nama:val('nm'),kehadiran:val('st'),jumlah:parseInt(val('jm'),10),ucapan:val('uc')})})
       .then(function(r){return r.json()})
       .then(function(r){
-        if(!r.ok)throw new Error();
+        if(!r.ok)throw new Error(r.error);
+        muat();
         document.getElementById('uc').value='';
         info.textContent='Terima kasih, konfirmasi Anda sudah kami terima.';
       })
-      .catch(function(){info.textContent='Konfirmasi belum terkirim. Periksa koneksi lalu coba lagi.'})
+      .catch(function(err){console.error(err);info.textContent='Konfirmasi belum terkirim. Periksa koneksi lalu coba lagi.'})
       .then(function(){btn.disabled=false;btn.textContent='Kirim Konfirmasi'});
   };
 })();

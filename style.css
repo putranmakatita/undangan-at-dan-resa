@@ -726,3 +726,11 @@ footer {
     animation: none;
   }
 }
+
+/* Daftar ucapan */
+#komentar{list-style:none;margin:0 auto;padding:0;max-width:420px;max-height:420px;overflow-y:auto;text-align:left}
+#komentar li{background:#fff;color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere}
+#komentar p{margin:6px 0;white-space:pre-line}
+#komentar small{opacity:.65}
+.khead{display:flex;justify-content:space-between;gap:8px;color:var(--rose)}
+.kbadge{font-size:.8rem;white-space:nowrap}
